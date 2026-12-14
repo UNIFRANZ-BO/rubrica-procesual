@@ -91,7 +91,7 @@ background:conic-gradient(var(--ok) calc(var(--pc)*1%),rgba(255,255,255,.08) 0);
 .tabs label{font:800 12px/1 var(--disp);color:var(--neon);text-transform:uppercase;letter-spacing:2px}
 .tabs select.inp{width:auto;min-width:220px;font:800 17px/1.2 var(--disp);padding:10px 14px;background:rgba(6,10,24,.7);border-color:rgba(122,215,255,.5);box-shadow:0 0 20px rgba(122,215,255,.15)}
 .tabs small{flex:1 1 240px;color:#b9c6de;font-size:12.5px}
-.meta{display:grid;grid-template-columns:2fr 1fr 1fr 2fr;gap:12px 14px}
+.meta{display:grid;grid-template-columns:2fr 1fr 2fr;gap:12px 14px}
 .meta label,.obs label{display:block;font:700 11.5px/1 var(--disp);color:var(--mut);margin-bottom:7px;text-transform:uppercase;letter-spacing:1.4px}
 .papel .inp{width:100%;background:rgba(4,8,20,.6);border:1px solid rgba(255,255,255,.16);color:var(--tx);border-radius:12px;padding:11px 13px;font:inherit;outline:none;transition:border .15s,box-shadow .15s,background .15s}
 .papel .inp::placeholder{color:#66728b}
@@ -303,7 +303,6 @@ footer span{cursor:pointer;user-select:none}
       <div class="meta">
         <div class="g2"><label for="iDocente">Docente</label><input class="inp" id="iDocente" autocomplete="name" maxlength="120" placeholder="Tu nombre completo"></div>
         <div><label for="iSemestre">Semestre</label><select class="inp" id="iSemestre"></select></div>
-        <div><label for="iCarrera">Carrera</label><select class="inp" id="iCarrera"></select></div>
         <div class="g2"><label for="iGrupo">Grupo / proyecto <span style="text-transform:none;letter-spacing:0;font-weight:500">(opcional)</span></label><input class="inp" id="iGrupo" maxlength="160" placeholder="Ej.: Grupo 3 · Café Andino"></div>
         <div class="g1 oculto" id="bloqueClave"><label for="iClave">Clave docente</label><input class="inp" id="iClave" type="password" maxlength="60" autocomplete="off"></div>
       </div>
@@ -336,7 +335,7 @@ footer span{cursor:pointer;user-select:none}
     <div class="btns"><button class="btn sec" id="bRegsAtras">← Volver a la rúbrica</button></div>
   </div></section>
 
-  <footer>UNIFRANZ · Rúbrica procesual · <span id="ver">v3.2.1</span></footer>
+  <footer>UNIFRANZ · Rúbrica procesual · <span id="ver">v3.3</span></footer>
 </div>
 
 <div class="barra oculto" id="barra"><div class="in">
@@ -349,7 +348,7 @@ footer span{cursor:pointer;user-select:none}
 
 <script>
 const URL_SCRIPT = 'https://script.google.com/macros/s/AKfycbyWnkZy80i45SyPhLlouvxa5mdDHhs8y677VkCuWH7kQm-30S4mQ7U3ZZgJPCeirCxnfA/exec';   // URL de la aplicación web de Apps Script. Vacía = modo de prueba.
-const VERSION = '3.2.1';
+const VERSION = '3.3';
 // Lectura de la rúbrica (compartido por la app y por el script; build.py lo incrusta en los dos).
 var MOTOR = (function () {
   function sinT(s) { return String(s === null || s === undefined ? '' : s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\s+/g, ' ').trim(); }
@@ -485,8 +484,8 @@ const nuevoId = () => 'RP-' + Array.from(crypto.getRandomValues(new Uint8Array(8
 let RUB = null;
 let PERFIL = Object.assign({docente: '', semestre: '', carrera: '', hito: '', clave: ''}, lsGet('perfil', {}));
 const carrerasEst = () => RUB && RUB.carreras && RUB.carreras.length ? RUB.carreras : ['ADM', 'ICO'];
-const carrerasGrupo = () => { const c = carrerasEst(); return c.length > 1 ? c.concat([c.join('/')]) : c; };
-const carreraUnica = () => carrerasEst().includes(PERFIL.carrera) ? PERFIL.carrera : '';     // grupo de una sola carrera
+const carreraGrupo = est => { const u = new Set(est.filter(s => s.n.trim() && s.c).map(s => s.c)); return carrerasEst().filter(c => u.has(c)).join('/'); };   // ADM · ICO · ADM/ICO
+const carreraUnica = () => '';     // la carrera se elige en cada fila
 const sobre10 = (t, tot) => tot ? Math.round(t / tot * 10 + 1e-9) : 0;                         // 7,5 → 8
 // Niveles de logro UNIFRANZ (sobre 100): Excelencia 95–100 · Estratégico 90–94 · Autónomo 75–89 · Básico 51–74 · Inicial 0–50
 const LOGROS = [[95, 'Excelencia', 'ex', '★'], [90, 'Estratégico', 'es', '◆'], [75, 'Autónomo', 'au', '▲'], [51, 'Básico', 'ba', '●'], [0, 'Inicial', 'in', '○']];
@@ -658,7 +657,6 @@ function pintarHoja() {
   $('#iDocente').value = PERFIL.docente;
   const sems = RUB.semestres && RUB.semestres.length ? RUB.semestres : SEMESTRES_DEF;
   $('#iSemestre').innerHTML = `<option value="">Elige…</option>` + sems.map(v => `<option value="${esc(v)}" ${v === PERFIL.semestre ? 'selected' : ''}>${esc(semTxt(v))}</option>`).join('');
-  $('#iCarrera').innerHTML = `<option value="">Elige…</option>` + carrerasGrupo().map(v => `<option value="${esc(v)}" ${v === PERFIL.carrera ? 'selected' : ''}>${esc(v)}</option>`).join('');
   $('#iClave').value = PERFIL.clave || '';
   $('#iGrupo').value = EV.grupo || ''; $('#iObs').value = EV.obs || '';
   $('#bloqueClave').classList.toggle('oculto', !RUB.clave);
@@ -788,7 +786,7 @@ hoja.addEventListener('change', e => {
   }
   if (t.matches('select.car')) { const s = EV.est.find(x => x.u === t.dataset.u); if (s) s.c = t.value; return refrescar(); }
   if (t.id === 'selHito') return cambiarHito(t.value);
-  if (t.matches('#iDocente,#iSemestre,#iCarrera,#iClave')) return guardarPerfil();
+  if (t.matches('#iDocente,#iSemestre,#iClave')) return guardarPerfil();
 });
 hoja.addEventListener('input', e => {
   const t = e.target;
@@ -839,12 +837,8 @@ function avisarDuplicado(t) {
 }
 function guardarPerfil() {
   PERFIL.docente = $('#iDocente').value.replace(/\s+/g, ' ').trim(); PERFIL.semestre = $('#iSemestre').value;
-  const antes = PERFIL.carrera; PERFIL.carrera = $('#iCarrera').value; PERFIL.clave = $('#iClave').value.trim(); PERFIL.hito = EV ? EV.hito : PERFIL.hito;
+  PERFIL.clave = $('#iClave').value.trim(); PERFIL.hito = EV ? EV.hito : PERFIL.hito;
   lsSet('perfil', PERFIL);
-  if (EV && antes !== PERFIL.carrera) {      // grupo de una carrera → todos sus estudiantes son de esa carrera; mixto → se elige en cada fila
-    const u = carreraUnica(); EV.est.forEach(s => { if (u) s.c = u; else if (carrerasEst().includes(antes) && s.c === antes) s.c = ''; });
-    $$('#ind select.car').forEach(sel => { const s = EV.est.find(x => x.u === sel.dataset.u); if (s) sel.value = s.c || ''; });
-  }
   refrescar();
 }
 async function cambiarHito(id) {
@@ -859,14 +853,14 @@ async function cambiarHito(id) {
 }
 function carreraDe(nombre) { const k = MOTOR.sinT(nombre); for (let i = REGS.length - 1; i >= 0; i--) { const s = REGS[i].est.find(x => MOTOR.sinT(x.n) === k && x.c); if (s) return s.c; } return ''; }
 function conocidos() {
-  const mismo = [], otros = [], car = PERFIL.carrera, sem = PERFIL.semestre;
-  REGS.forEach(r => ((r.carrera || '') === car && (r.semestre || '') === sem ? mismo : otros).push(...r.est.map(s => s.n)));
+  const mismo = [], otros = [], sem = PERFIL.semestre;
+  REGS.forEach(r => ((r.semestre || '') === sem ? mismo : otros).push(...r.est.map(s => s.n)));
   return [...new Set([...mismo, ...otros])].filter(Boolean);
 }
 function previos() {
   const vistos = new Set(), out = [];
   [...REGS].reverse().forEach(r => { if (r.id === EV.id) return; const k = r.est.map(s => MOTOR.sinT(s.n)).sort().join('|'); if (!vistos.has(k)) { vistos.add(k); out.push(r); } });
-  return out.sort((a, b) => ((b.carrera === PERFIL.carrera) - (a.carrera === PERFIL.carrera))).slice(0, 15);
+  return out.sort((a, b) => ((b.semestre === PERFIL.semestre) - (a.semestre === PERFIL.semestre))).slice(0, 15);
 }
 async function elegirPrevio() {
   const p = previos();
@@ -882,7 +876,7 @@ async function elegirPrevio() {
 function payload(r) {
   const crits = []; r.rub.dims.forEach((d, di) => d.crit.forEach((c, ci) => crits.push({d, di, c, ci})));
   const aus = r.est.filter(s => s.n.trim() && s.a === false).map(s => s.n.trim());
-  return {id: r.id, rev: String(r.rev), version: 'v' + VERSION, clave: PERFIL.clave || '', docente: r.docente, hito: r.hito, semestre: r.semestre || '', carrera: r.carrera || '', grupo: r.grupo,
+  return {id: r.id, rev: String(r.rev), version: 'v' + VERSION, clave: PERFIL.clave || '', docente: r.docente, hito: r.hito, semestre: r.semestre || '', carrera: r.carrera || carreraGrupo(r.est), grupo: r.grupo,
     obs: (aus.length ? 'No asistió: ' + aus.join(', ') + '.' + (r.obs ? ' ' : '') : '') + (r.obs || ''),
     est: r.est.filter(s => s.n.trim()).map(s => ({nombre: s.n.trim(), carrera: s.c || '', items: crits.map(({d, di, c, ci}) => {
       if (s.a === false) return {dim: d.nombre, peso: d.peso, modo: d.modo, crit: c.nombre, nivel: 'No asistió', pts: 0, max: c.max};
@@ -893,7 +887,7 @@ function irA(el) { if (!el) return; el.scrollIntoView({behavior: QUIETO ? 'auto'
 $('#bEnviar').onclick = async () => {
   guardarPerfil();
   if (RUB.abierta === false) return toast(RUB.mensaje || 'El registro está cerrado.', true);
-  for (const [id, msg, min] of [['#iDocente', 'Escribe tu nombre (docente).', 3], ['#iSemestre', 'Elige el semestre.', 1], ['#iCarrera', 'Elige la carrera del grupo.', 1]]) {
+  for (const [id, msg, min] of [['#iDocente', 'Escribe tu nombre (docente).', 3], ['#iSemestre', 'Elige el semestre.', 1]]) {
     const el = $(id); if (el.value.trim().length < min) { el.classList.add('err'); irA(el); el.focus({preventScroll: true}); setTimeout(() => el.classList.remove('err'), 2500); return toast(msg, true); }
   }
   if (RUB.clave && !PERFIL.clave) { irA($('#iClave')); $('#iClave').focus({preventScroll: true}); return toast('Escribe la clave docente.', true); }
@@ -906,7 +900,7 @@ $('#bEnviar').onclick = async () => {
   if (x.f) { irA($('.gc.falta') || $('#ind tr.falta')); return toast(`Faltan ${x.f} calificaciones (marcadas en amarillo).`, true); }
   if (x.sinCarrera) { irA($('#ind tr.falta')); return toast('Elige la carrera de cada estudiante (ADM o ICO).', true); }
   const dims = EV.rub.dims, filas = conNombre().map(s => { const n = notaDe(s.u); return `<tr><td>${esc(s.n)} <small class="mut">${esc(s.c)}${s.a === false ? ' · <span style="color:var(--bad)">no asistió</span>' : ''}</small></td>${n.dims.map(d => `<td>${fmt(d.nota)}</td>`).join('')}<td class="fin">${fmt(n.total)}</td><td class="fin">${sobre10(n.total, EV.rub.total || 100)}</td><td>${s.a === false ? '—' : logroHTML(logro(n.total, EV.rub.total || 100))}</td></tr>`; }).join('');
-  const ok = await modal(`<p class="mut small" style="margin:0">${esc(EV.hito)} · ${esc(semTxt(PERFIL.semestre))} · ${esc(PERFIL.carrera)}</p><h2>${esc(EV.grupo || 'Grupo sin nombre')}</h2>
+  const ok = await modal(`<p class="mut small" style="margin:0">${esc(EV.hito)} · ${esc(semTxt(PERFIL.semestre))} · ${esc(carreraGrupo(EV.est))}</p><h2>${esc(EV.grupo || 'Grupo sin nombre')}</h2>
     <table class="tabla"><tr><th>Estudiante</th>${dims.map(d => `<th>${esc(d.nombre.slice(0, 5))}.<br>/${fmt(d.peso)}</th>`).join('')}<th>Final<br>/${fmt(EV.rub.total || 100)}</th><th>Nota<br>/10</th><th>Nivel de logro</th></tr>${filas}</table>
     <p class="mut small">${API_OK ? (EV.rev ? 'Reemplaza la versión anterior en la hoja.' : 'Se envía todo a la hoja en un solo paso.') : 'Modo de prueba: queda solo en este dispositivo.'}</p>`,
     [{t: 'Enviar todo ✓', v: 1, ok: 1}, {t: 'Revisar', v: 0, sec: 1}]);
@@ -915,7 +909,7 @@ $('#bEnviar').onclick = async () => {
 async function enviarTodo() {
   const b = $('#bEnviar'); b.disabled = true; b.textContent = 'Enviando…';
   const revAnt = EV.rev;
-  EV.rev = Date.now(); EV.fecha = EV.rev; EV.docente = PERFIL.docente; EV.semestre = PERFIL.semestre; EV.carrera = PERFIL.carrera; EV.grupo = (EV.grupo || '').replace(/\s+/g, ' ').trim();
+  EV.rev = Date.now(); EV.fecha = EV.rev; EV.docente = PERFIL.docente; EV.semestre = PERFIL.semestre; EV.carrera = carreraGrupo(EV.est); EV.grupo = (EV.grupo || '').replace(/\s+/g, ' ').trim();
   const r = clon(EV); r.est = r.est.filter(s => s.n.trim()); delete r.intento; r.notas = r.est.map(s => MOTOR.red(notaDe(s.u).total, 1));
   let estado = 'pru';
   try {
@@ -960,7 +954,7 @@ async function verReg(id) {
     if (RUB.abierta === false) return toast(RUB.mensaje || 'El registro está cerrado.', true);
     if (EV && tieneDatos() && !EV.rev) { const s = await modal('<h2>¿Dejar la rúbrica que estás llenando?</h2><p class="mut">Lo que marcaste y aún no enviaste se pierde.</p>', [{t: 'Sí, corregir la otra', v: 1}, {t: 'Cancelar', v: 0, sec: 1}]); if (!s) return; }
     EV = clon(r); delete EV.estado; delete EV.err; delete EV.notas; rellenar();
-    PERFIL.carrera = r.carrera || PERFIL.carrera; PERFIL.semestre = r.semestre || PERFIL.semestre; PERFIL.docente = r.docente || PERFIL.docente; lsSet('perfil', PERFIL);
+    PERFIL.semestre = r.semestre || PERFIL.semestre; PERFIL.docente = r.docente || PERFIL.docente; lsSet('perfil', PERFIL);
     pintarHoja(); ir('sHoja');
   } else if (v === 're') { r.estado = 'pen'; r.err = ''; guardarRegs(); pintarRegs(); toast('Enviando…'); vaciarCola(); }
 }

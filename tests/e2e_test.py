@@ -31,7 +31,7 @@ with sync_playwright() as pw:
     assert 'Modo de prueba' in p.inner_text('#avisos')
     assert p.text_content('#hTit') == H5 and p.input_value('#selHito') == H5 and p.locator('#selHito option').count() == 4
     assert p.locator('.gc').count() == 5 and p.locator('#ind input.nom').count() == 7 and p.locator('#ind select.car').count() == 7
-    assert [o.inner_text() for o in p.locator('#iCarrera option').all()] == ['Elige…', 'ADM', 'ICO', 'ADM/ICO']
+    assert p.locator('#iCarrera').count() == 0, 'sin carrera arriba'
     assert [o.inner_text() for o in p.locator('#ind select.car').first.locator('option').all()] == ['—', 'ADM', 'ICO']
     assert p.locator('#iParalelo').count() == 0, 'sin paralelo'
     assert p.get_attribute('#ind input.nom', 'placeholder') == 'Apellidos y nombres' and p.locator('#ind .asis').first.inner_text() == 'Sí'
@@ -40,7 +40,7 @@ with sync_playwright() as pw:
     p.screenshot(path=str(out / '01_hoja_vacia_movil.png'), full_page=True)
     p.click('#bEnviar'); p.wait_for_timeout(300)
     assert p.locator('#modal.on').count() == 0, 'incompleta no abre el resumen'
-    p.fill('#iDocente', 'Rafael Aramayo'); p.select_option('#iSemestre', '2'); p.select_option('#iCarrera', 'ADM/ICO')
+    p.fill('#iDocente', 'Rafael Aramayo'); p.select_option('#iSemestre', '2')
     p.fill('#iGrupo', 'Grupo 3 · Café Andino')
     # pegar una lista en la primera fila → se reparte
     p.locator('#ind input.nom').first.focus()
@@ -82,11 +82,8 @@ with sync_playwright() as pw:
     p.click('#bOtro'); p.wait_for_selector('#sHoja.on')
     assert p.locator('.gl button').count() == 0, 'sin botones de nivel'
     assert all(n.input_value() == '' for n in p.locator('.gc input.np').all()) and p.locator('#ind input.nom').first.input_value() == '', 'hoja limpia'
-    assert p.input_value('#iDocente') == 'Rafael Aramayo' and p.input_value('#iCarrera') == 'ADM/ICO', 'recuerda al docente y la carrera'
-    p.select_option('#iCarrera', 'ICO')
-    assert all(s.input_value() == 'ICO' for s in p.locator('#ind select.car').all()), 'grupo de una carrera → todos ICO'
-    p.select_option('#iCarrera', 'ADM/ICO')
-    assert all(s.input_value() == '' for s in p.locator('#ind select.car').all()), 'mixto → se elige en cada fila'
+    assert p.input_value('#iDocente') == 'Rafael Aramayo', 'recuerda al docente'
+    assert all(s.input_value() == '' for s in p.locator('#ind select.car').all()), 'la carrera se elige en cada fila'
     p.click('#bPrev'); p.locator('#modalC .lst button').first.click()
     assert p.locator('#ind input.nom').nth(2).input_value() == 'Lucía Rojas' and p.locator('#ind select.car').nth(2).input_value() == 'ICO', 'repite integrantes con su carrera'
     nom4 = p.locator('#ind input.nom').nth(3); nom4.fill('maría de la cruz'); nom4.press('Tab')
@@ -128,9 +125,9 @@ with sync_playwright() as pw:
     assert p.text_content('#hSub') == 'Rúbrica procesual 2026' and p.locator('#selHito option').count() == 2
     assert p.locator('#ind input.nom').count() == 5, 'máximo 5'
     assert p.locator('#iSemestre option').count() == 4
-    p.fill('#iDocente', 'Docente Uno'); p.select_option('#iSemestre', '3'); p.select_option('#iCarrera', 'ICO')
+    p.fill('#iDocente', 'Docente Uno'); p.select_option('#iSemestre', '3')
     nom = p.locator('#ind input.nom')
-    for i, n in enumerate(['Ana Uno', 'Beto Dos', 'Ceci Tres']): nom.nth(i).fill(n); nom.nth(i).press('Tab')
+    for i, n in enumerate(['Ana Uno', 'Beto Dos', 'Ceci Tres']): nom.nth(i).fill(n); nom.nth(i).press('Tab'); p.locator('#ind select.car').nth(i).select_option('ICO')
     grupal(p)
     for i, v in enumerate([30, 20]): p.locator('#ind input.sc').nth(i).fill(str(v))
     assert 'Faltan 1' in p.inner_text('#bSt')
@@ -150,7 +147,7 @@ with sync_playwright() as pw:
     assert d['est'][0]['items'][2]['nivel'] == 'No cumple' and d['est'][0]['items'][2]['pts'] == 2
     # corrección: mismo id, revisión nueva
     p.click('#bFinRegs'); p.locator('.reg').first.click(); p.locator('#modalC button', has_text='Corregir').click()
-    p.wait_for_selector('#sHoja.on'); assert 'corrigiendo' in p.inner_text('#avisos').lower() and p.input_value('#iCarrera') == 'ICO'
+    p.wait_for_selector('#sHoja.on'); assert 'corrigiendo' in p.inner_text('#avisos').lower()
     p.locator('#ind .asis').nth(2).click(); p.locator('#ind input.sc').nth(2).fill('12')
     p.click('#bEnviar'); p.locator('#modalC button', has_text='Enviar todo').click(); p.wait_for_selector('#sFin.on')
     assert len(recibidos) == 2 and recibidos[1]['id'] == d['id'] and recibidos[1]['rev'] != d['rev']
