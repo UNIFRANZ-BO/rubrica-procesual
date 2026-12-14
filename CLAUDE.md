@@ -17,7 +17,7 @@ Castellano neutro (tú); Rafael no es programador: pasos exactos.
 | `tests/backend.test.js`, `tests/e2e_test.py` | Hoja simulada en Node (incluye migración desde v1); recorrido Playwright (modo prueba + servidor simulado). |
 
 ## Publicación
-- Repo `UNIFRANZ-BO/rubrica-procesual` (público, Pages en main/raíz) → https://unifranz-bo.github.io/rubrica-procesual/ (enlace con `?v=N`, vigente **`?v=5`**).
+- Repo `UNIFRANZ-BO/rubrica-procesual` (público, Pages en main/raíz) → https://unifranz-bo.github.io/rubrica-procesual/ (enlace con `?v=N`, vigente **`?v=7`** (desde 14-dic)).
 - Hoja: «Rúbrica procesual – registros docentes» en la cuenta @unifranz, id `1EC-bYCxlb_eKmwRBI9fW5_DzT4jLAcKIFDA5R5RoX-E`. Implementación `AKfycbyWnkZy…xnfA` (incrustada en `URL_SCRIPT`).
 - `?api=prueba` = modo de prueba sin escribir en la hoja. `?api=<url>` prueba otra URL. Triple toque en la versión o `?admin=1` = panel técnico.
 
