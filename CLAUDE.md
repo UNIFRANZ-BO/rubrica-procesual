@@ -50,3 +50,7 @@ Castellano neutro (tú); Rafael no es programador: pasos exactos.
 ```bash
 python build.py && node tests/backend.test.js && python tests/e2e_test.py
 ```
+
+## Reinicio para el Hito 5 (14-dic-2026)
+- A pedido de Rafael se vaciaron REGISTROS y DETALLE (72 filas: 47 del Hito 4 y 25 del Hito 5 llenadas el 23-nov por Silvia Aparicio y María Luisa Peña). Copia completa antes de borrar en «REGISTROS (archivo al 14-dic)» y «DETALLE (archivo al 14-dic)». CONFIG «Hitos» = Hito 5. Ping: filas 0.
+- Ojo: «Mis registros» de cada dispositivo sigue mostrando lo anterior; si un docente pulsa «Corregir» en uno viejo, se vuelve a escribir en la hoja.
